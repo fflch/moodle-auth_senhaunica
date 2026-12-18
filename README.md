@@ -36,9 +36,24 @@ Gerenciar autenticação*.
 | Administradores (números USP) | `SENHAUNICA_ADMINS`                 | `11111,22222`                             |
 | Somente usuários cadastrados  | `onlyLocalUsers`                    | desligado: cria a conta no primeiro login |
 
-URL de callback a cadastrar na USP (aparece na página de configuração):
+### Página de retorno (callback)
+
+Na USP você cadastra a **URL de retorno** e recebe em troca um **ID de callback** (ex.: `85`).
+Esse ID vai no campo *ID do callback*; depois do login na USP o usuário volta para a URL
+cadastrada com esse ID. A URL a cadastrar é sempre o `login.php` do plugin (ela também
+aparece na página de configuração):
 
     https://<seu-moodle>/auth/senhaunica/login.php
+
+Exemplos:
+
+| `wwwroot` do Moodle          | URL de retorno a cadastrar                              |
+|------------------------------|---------------------------------------------------------|
+| `https://moodle.fflch.usp.br` | `https://moodle.fflch.usp.br/auth/senhaunica/login.php` |
+| `http://localhost:8000`      | `http://localhost:8000/auth/senhaunica/login.php`       |
+
+Não existe `callback.php` nem `/callback` na raiz: o mesmo `login.php` inicia o login
+(sem `oauth_verifier`) e recebe o retorno (com `oauth_token` e `oauth_verifier`).
 
 Também dá para fixar a configuração no `config.php`:
 
@@ -78,6 +93,13 @@ O faker não usa o callback cadastrado: ele sugere `referer + "callback"`. Por i
 aponta para `auth/senhaunica/login.php/` e, com URL de dev configurada, o redirecionamento
 para o faker passa por uma página com `Referrer-Policy: unsafe-url`; o callback sugerido
 vira `login.php/callback?...`, tratado pelo próprio `login.php`.
+
+Se após o login no faker aparecer **404 em `http://<moodle>/callback?oauth_token=...`**, o
+faker recebeu só a origem como referer (`http://<moodle>/` + `callback`). Isso acontece
+quando a **URL do oauth de dev** está vazia (o plugin então redireciona direto, sem a página
+com `Referrer-Policy: unsafe-url`). Preencha a URL de dev e comece o login de novo pelo
+botão **Entrar com a Senha Única USP**. Com o servidor real da USP isso não ocorre: lá vale a
+URL cadastrada para o ID do callback.
 
 ## Dados recebidos
 

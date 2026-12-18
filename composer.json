@@ -1,0 +1,20 @@
+{
+    "name": "fflch/moodle-auth_senhaunica",
+    "description": "Autenticação do Moodle pela Senha Única USP (OAuth 1.0a)",
+    "type": "moodle-auth",
+    "license": "GPL-3.0-or-later",
+    "keywords": ["moodle", "auth", "senhaunica", "usp", "oauth"],
+    "homepage": "https://github.com/fflch/moodle-auth_senhaunica",
+    "authors": [
+        {
+            "name": "FFLCH STI"
+        }
+    ],
+    "require": {
+        "moodle/composer-installer": "*",
+        "moodle/moodle": "^5.0"
+    },
+    "extra": {
+        "installer-name": "senhaunica"
+    }
+}

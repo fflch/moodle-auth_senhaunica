@@ -99,6 +99,9 @@ $oauthuser = $client->user_details($atoken, $asecret);
 try {
     $auth->login_oauth_user($oauthuser);
 } catch (moodle_exception $e) {
+    // O debuginfo (SQL e erro do banco, por exemplo) não aparece na tela: vai para o log.
+    error_log('auth_senhaunica: ' . $e->getMessage() . (empty($e->debuginfo) ? '' : ' | ' . $e->debuginfo)
+        . ' | loginUsuario=' . ($oauthuser['loginUsuario'] ?? '?'));
     redirect(new moodle_url('/login/index.php'), $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
 }
 

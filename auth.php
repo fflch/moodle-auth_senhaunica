@@ -161,15 +161,29 @@ class auth_plugin_senhaunica extends auth_plugin_base {
         }
         $vinculo = $u['vinculo'][0] ?? [];
 
+        // Cortados no tamanho das colunas da tabela user: um valor maior
+        // (ex.: telefone com ramal em phone1, varchar(20)) faz o INSERT/UPDATE
+        // falhar com "Error writing to database".
         return [
-            'firstname' => $partes[0] ?: (string) $u['loginUsuario'],
-            'lastname' => $partes[1] ?? '-',
-            'email' => core_text::strtolower(trim($email)),
-            'idnumber' => (string) $u['loginUsuario'],
-            'phone1' => $u['numeroTelefoneFormatado'] ?? '',
+            'firstname' => self::cortar($partes[0] ?: (string) $u['loginUsuario'], 100),
+            'lastname' => self::cortar($partes[1] ?? '-', 100),
+            'email' => self::cortar(core_text::strtolower(trim((string) $email)), 100),
+            'idnumber' => self::cortar((string) $u['loginUsuario'], 255),
+            'phone1' => self::cortar((string) ($u['numeroTelefoneFormatado'] ?? ''), 20),
             'institution' => 'USP',
-            'department' => $vinculo['siglaUnidade'] ?? '',
+            'department' => self::cortar((string) ($vinculo['siglaUnidade'] ?? ''), 255),
         ];
+    }
+
+    /**
+     * Corta o texto no tamanho máximo da coluna.
+     *
+     * @param string $texto
+     * @param int $max
+     * @return string
+     */
+    protected static function cortar(string $texto, int $max): string {
+        return trim(core_text::substr(trim($texto), 0, $max));
     }
 
     /**

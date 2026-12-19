@@ -38,11 +38,24 @@ class auth_plugin_senhaunica extends auth_plugin_base {
     protected static $oauthuser = null;
 
     /**
+     * Campos que vêm da Senha Única: travados no perfil (user/edit.php) e
+     * atualizados a cada login.
+     */
+    const CAMPOS_USP = ['firstname', 'lastname', 'email', 'idnumber'];
+
+    /**
      * Construtor.
+     *
+     * O travamento dos campos é fixo (não depende da configuração salva):
+     * o formulário de perfil lê field_lock_* do plugin e congela o campo.
      */
     public function __construct() {
         $this->authtype = 'senhaunica';
         $this->config = get_config('auth_senhaunica');
+        foreach (self::CAMPOS_USP as $campo) {
+            $this->config->{'field_lock_' . $campo} = 'locked';
+            $this->config->{'field_updatelocal_' . $campo} = 'onlogin';
+        }
     }
 
     /**
@@ -159,19 +172,14 @@ class auth_plugin_senhaunica extends auth_plugin_base {
         if (empty($email)) {
             $email = $u['emailUspUsuario'] ?? ($u['emailAlternativoUsuario'] ?? '');
         }
-        $vinculo = $u['vinculo'][0] ?? [];
 
         // Cortados no tamanho das colunas da tabela user: um valor maior
-        // (ex.: telefone com ramal em phone1, varchar(20)) faz o INSERT/UPDATE
-        // falhar com "Error writing to database".
+        // faz o INSERT/UPDATE falhar com "Error writing to database".
         return [
             'firstname' => self::cortar($partes[0] ?: (string) $u['loginUsuario'], 100),
             'lastname' => self::cortar($partes[1] ?? '-', 100),
             'email' => self::cortar(core_text::strtolower(trim((string) $email)), 100),
             'idnumber' => self::cortar((string) $u['loginUsuario'], 255),
-            'phone1' => self::cortar((string) ($u['numeroTelefoneFormatado'] ?? ''), 20),
-            'institution' => 'USP',
-            'department' => self::cortar((string) ($vinculo['siglaUnidade'] ?? ''), 255),
         ];
     }
 
@@ -190,7 +198,7 @@ class auth_plugin_senhaunica extends auth_plugin_base {
      * Faz o login no Moodle com os dados vindos do oauth.
      *
      * Cria o usuário no primeiro acesso (a não ser que onlylocalusers esteja
-     * ligado), atualiza nome e e-mail nos seguintes e dá administração do site
+     * ligado), atualiza nome, e-mail e número USP nos seguintes e dá administração do site
      * para os números USP da configuração "admins".
      *
      * @param array $oauthuser retorno do usuariousp
@@ -225,10 +233,10 @@ class auth_plugin_senhaunica extends auth_plugin_base {
             }
             $user = create_user_record($username, '', 'senhaunica');
         } else {
-            // Mantém nome, e-mail e telefone em dia com o sistema da USP.
+            // Mantém nome, e-mail e número USP em dia com o sistema da USP.
             $info = self::map_userinfo($oauthuser);
             $mudou = false;
-            foreach (['firstname', 'lastname', 'email', 'idnumber', 'phone1', 'department'] as $campo) {
+            foreach (self::CAMPOS_USP as $campo) {
                 if ($info[$campo] !== '' && $user->$campo !== $info[$campo]) {
                     $user->$campo = $info[$campo];
                     $mudou = true;

@@ -7,7 +7,9 @@ protocolo de [uspdev/senhaunica](https://github.com/uspdev/senhaunica) e
 - Coloca o botão **Entrar com a Senha Única USP** na tela de login (lista de provedores
   de identidade do Moodle: funciona com qualquer tema que use o `core/loginform`).
 - No primeiro acesso cria a conta com o número USP como `username` (auth `senhaunica`);
-  nos seguintes atualiza nome, e-mail e telefone.
+  a cada login atualiza nome, e-mail e ID number com o que vem da Senha Única.
+- Nome, sobrenome, e-mail e ID number ficam travados no perfil (`user/edit.php`):
+  o usuário não consegue alterá-los.
 - Não há senha local: o login por usuário/senha do formulário é recusado para essas contas.
 
 Requer Moodle 5.0+. Sem dependências externas (o OAuth 1.0a é feito pelo próprio plugin,
@@ -113,8 +115,11 @@ O retorno de `usuariousp` (loginUsuario, nomeUsuario, emailPrincipalUsuario, vin
 | `firstname`  | primeiro nome de `nomeUsuario`                                |
 | `lastname`   | restante de `nomeUsuario`                                     |
 | `email`      | `emailPrincipalUsuario` (ou `emailUspUsuario`/`emailAlternativoUsuario`) |
-| `phone1`     | `numeroTelefoneFormatado`                                     |
-| `department` | `siglaUnidade` do primeiro vínculo                            |
+
+Telefone, instituição e departamento não são mapeados. Os campos acima (menos `username`)
+ficam travados no perfil do usuário e são atualizados a cada login. Administradores ainda
+podem editá-los em `user/editadvanced.php` (comportamento do Moodle), mas o valor volta ao
+da Senha Única no próximo login.
 
 O retorno completo fica disponível no evento de login (`extrauserinfo['senhaunica']`).
 

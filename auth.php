@@ -156,7 +156,12 @@ class auth_plugin_senhaunica extends auth_plugin_base {
         if (empty($u) || (string) $u['loginUsuario'] !== (string) $username) {
             return false;
         }
-        return self::map_userinfo($u);
+        // Só é usado na criação da conta: o usuário novo fica em português,
+        // independente do idioma escolhido na tela de login. Depois ele pode
+        // trocar no perfil (lang não está em CAMPOS_USP, não é travado nem
+        // sobrescrito nos logins seguintes). Se o pacote pt_br não estiver
+        // instalado, o create_user_record() usa o idioma padrão do site.
+        return self::map_userinfo($u) + ['lang' => 'pt_br'];
     }
 
     /**
